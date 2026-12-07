@@ -32,7 +32,9 @@ button:disabled{opacity:.45;cursor:default}
 #name.none{color:var(--mute);font-weight:400}
 .time{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;margin-top:2px}
 input[type=range]{width:100%;margin:10px 0;accent-color:var(--accent);height:32px;touch-action:manipulation}
-.ctrl{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px;margin-top:6px}
+.ctrl{display:grid;grid-template-columns:1fr 1.25fr 1fr 1.2fr;gap:6px;margin-top:6px}
+.ctrl button{white-space:nowrap;padding-inline:2px;font-size:15px}
+#rep.on{background:var(--soft);border-color:var(--accent)}
 .big{text-align:center;font-size:56px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .big small{font-size:22px;font-weight:600;margin-left:2px}
 .bpmline{text-align:center;color:var(--mute);min-height:1.5em;margin-bottom:4px}
@@ -49,6 +51,18 @@ h2{font-size:15px;margin:0 0 10px;color:var(--mute);letter-spacing:.06em}
 .orig input{width:90px;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
 #msg{min-height:1.4em;color:var(--mute);font-size:14px;margin:8px 0 0}
 .note{color:var(--mute);font-size:13px;line-height:1.6}
+.bst{margin:8px 0 0;color:var(--mute);font-size:14px;min-height:1.4em}
+.bdots{display:flex;gap:10px;justify-content:center;align-items:center;height:30px;margin:6px 0}
+.bd{width:20px;height:20px;border-radius:50%;background:var(--track);transition:transform .08s}
+.bd.on{background:var(--accent);transform:scale(1.4)}
+.bd.on.first{background:#d93025}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.bl{display:flex;flex-direction:column;gap:2px;font-size:14px;margin-top:10px}
+.bl input{width:100%;accent-color:var(--accent);height:32px}
+select{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);min-height:44px}
+.brow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.brow>button{flex:1 1 0;min-width:100px;font-size:14px}
 </style>
 
 <div class="wrap">
@@ -65,22 +79,9 @@ h2{font-size:15px;margin:0 0 10px;color:var(--mute);letter-spacing:.06em}
     <button id="back" disabled>−5秒</button>
     <button id="play" class="pri" disabled>再生</button>
     <button id="fwd" disabled>+5秒</button>
+    <button id="rep" disabled aria-pressed="false">くり返し</button>
   </div>
   <p id="msg"></p>
-</div>
-
-<div class="card">
-  <h2>テンポ（再生速度）</h2>
-  <div class="big"><span id="pct">100</span><small>%</small></div>
-  <div class="bpmline" id="bpmline"></div>
-  <input type="range" id="rate" min="50" max="150" value="100" step="1" aria-label="テンポ">
-  <div class="row" style="margin-bottom:8px">
-    <button data-d="-5">−5</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="5">+5</button>
-  </div>
-  <div class="row presets" id="presets">
-    <button data-v="60">60%</button><button data-v="70">70%</button><button data-v="80">80%</button><button data-v="90">90%</button><button data-v="100">100%</button>
-  </div>
-  <div class="orig"><label for="orig">元のテンポ</label><input type="number" id="orig" inputmode="decimal" min="20" max="300" placeholder="例 120"><span>BPM（入れると今のBPMを表示）</span></div>
 </div>
 
 <div class="card">
@@ -93,12 +94,44 @@ h2{font-size:15px;margin:0 0 10px;color:var(--mute);letter-spacing:.06em}
   <p class="abinfo" id="abinfo">再生しながら、くり返したい場所の始めで「A」、終わりで「B」を押します。</p>
 </div>
 
+<div class="card">
+  <h2>テンポ（再生速度）</h2>
+  <div class="big"><span id="pct">100</span><small>%</small></div>
+  <div class="bpmline" id="bpmline"></div>
+  <input type="range" id="rate" min="0" max="1000" value="500" step="1" aria-label="テンポ">
+  <div class="row presets" id="presets">
+    <button data-v="60">60%</button><button data-v="70">70%</button><button data-v="80">80%</button><button data-v="90">90%</button><button data-v="100" style="flex-basis:100%">100%</button><button data-v="150">1.5倍速</button><button data-v="200">2倍速</button><button data-v="250">2.5倍速</button><button data-v="300">3倍速</button>
+  </div>
+  <div class="orig"><label for="orig">元のテンポ</label><input type="number" id="orig" inputmode="decimal" min="20" max="300" placeholder="例 120"><span>BPM（入れると今のBPMを表示）</span></div>
+</div>
+
+<div class="card">
+  <h2>拍クリック（曲の拍に合わせて鳴らす）</h2>
+  <button id="bGo" disabled>曲の拍を調べる</button>
+  <p class="bst" id="bSt">先に音楽ファイルを選んでください。</p>
+  <div id="bPanel" hidden>
+    <label class="chk"><input type="checkbox" id="bOn" checked><span>曲の拍にクリックを鳴らす</span></label>
+    <div class="bdots" id="bDots"></div>
+    <p class="hint" id="bInfo" style="text-align:center"></p>
+    <div class="brow">
+      <label for="bM">拍子</label>
+      <select id="bM"><option value="0">区別なし</option><option value="2">2拍</option><option value="3">3拍</option><option value="4" selected>4拍</option><option value="5">5拍</option><option value="6">6拍</option><option value="7">7拍</option></select>
+      <button id="bPrev" type="button">1拍目を前へ</button><button id="bNext" type="button">1拍目を後ろへ</button>
+    </div>
+    <div class="brow"><button id="bDbl" type="button">拍を2倍に細かく</button><button id="bHalf" type="button">拍を半分に粗く</button></div>
+    <label class="bl">クリックの音量<input type="range" id="bVol" min="0" max="100" value="100"></label>
+    <label class="bl">クリックのずれ <span id="bOffTxt">0 ミリ秒</span><input type="range" id="bOff" min="-200" max="200" step="5" value="0"></label>
+    <p class="hint left" style="margin:8px 0 0;font-size:13px;color:var(--mute)">クリックが曲より早く聞こえるときは「＋」、遅く聞こえるときは「−」へ。拍が合っていないところは、「拍を2倍／半分」や「1拍目を前へ／後ろへ」で直せます。</p>
+  </div>
+</div>
+
 <p class="note">音の高さは変えずに、速さだけを変えます。再生中でもスライダーを動かせます。ファイルは端末の中だけで再生し、どこにも送信しません。</p>
 </div>
 
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)};
+var ac=null,bt=null,an=null,curFile=null,bOn=true,bVol=1,bOffMs=0,anc={ok:false,n0:0,p0:0,r:1,last:-1},bi=0,bBusy=false,lastDot=-1,KEY_B='tempo-player-beat-v1';
 var a=new Audio();a.preload='auto';a.setAttribute('playsinline','');
 function keepPitch(){try{a.preservesPitch=true}catch(e){}try{a.webkitPreservesPitch=true}catch(e){}try{a.mozPreservesPitch=true}catch(e){}}
 keepPitch();
@@ -110,14 +143,16 @@ function fmtd(t){var m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.to
 function say(t){msg.textContent=t||''}
 function clamp(v,lo,hi){return Math.min(hi,Math.max(lo,v))}
 
+function rateFromPos(v){return v<=500?50*Math.pow(2,v/500):100*Math.pow(3,(v-500)/500)}
+function posFromRate(r){return r<=100?500*Math.log(r/50)/Math.log(2):500+500*Math.log(r/100)/Math.log(3)}
 function setRate(p,fromUI){
-  rate=clamp(Math.round(p),50,150);
+  rate=clamp(Math.round(p),50,300);
   var r=rate/100;
   try{a.defaultPlaybackRate=r}catch(e){}
   try{a.playbackRate=r}catch(e){}
-  keepPitch();
+  keepPitch();reanchor();
   $('pct').textContent=rate;
-  $('rate').value=rate;
+  if(!fromUI)$('rate').value=Math.round(posFromRate(rate));
   var ps=document.querySelectorAll('#presets button');
   for(var i=0;i<ps.length;i++)ps[i].classList.toggle('on',+ps[i].dataset.v===rate);
   showBpm();
@@ -129,13 +164,14 @@ function showBpm(){
 }
 
 function enable(on){
-  ['seek','play','back','fwd','aBtn','bBtn','cBtn'].forEach(function(id){$(id).disabled=!on});
+  ['seek','play','back','fwd','rep','aBtn','bBtn','cBtn'].forEach(function(id){$(id).disabled=!on});
 }
 function loadFile(f){
   if(!f)return;
   if(url){try{URL.revokeObjectURL(url)}catch(e){}}
   a.pause();A=B=null;loopOn=false;loaded=false;
   url=URL.createObjectURL(f);
+  beatReset(f);
   a.src=url;try{a.load()}catch(e){}
   setRate(rate);
   $('name').textContent=f.name;$('name').className='';setupMedia(f.name);
@@ -145,14 +181,18 @@ function loadFile(f){
 }
 a.addEventListener('loadedmetadata',function(){loaded=true;enable(true);$('dur').textContent=fmt(a.duration);say('');setRate(rate);draw()});
 a.addEventListener('error',function(){loaded=false;enable(false);say('この形式は再生できませんでした。mp3 / m4a / wav / mp4 などを選んでください。')});
-a.addEventListener('play',function(){playB.textContent='一時停止'});
-a.addEventListener('pause',function(){playB.textContent='再生'});
+a.addEventListener('play',function(){playB.textContent='一時停止';try{navigator.mediaSession.playbackState='playing'}catch(e){}});
+a.addEventListener('pause',function(){playB.textContent='再生';try{navigator.mediaSession.playbackState='paused'}catch(e){}});
 a.addEventListener('ended',function(){
   if(loopOn&&A!=null){a.currentTime=A;var p=a.play();if(p&&p.catch)p.catch(function(){})}
+  else if(repeatAll){a.currentTime=0;var q=a.play();if(q&&q.catch)q.catch(function(){})}
   else playB.textContent='再生';
 });
+var repeatAll=false;
+$('rep').onclick=function(){repeatAll=!repeatAll;this.classList.toggle('on',repeatAll);this.setAttribute('aria-pressed',repeatAll?'true':'false')};
 
 function draw(){
+  beatDraw();
   var d=a.duration,t=a.currentTime;
   if(!dragging&&isFinite(d)&&d>0)seek.value=Math.round(t/d*1000);
   $('cur').textContent=fmt(t);
@@ -166,7 +206,12 @@ function setupMedia(name){
   try{
     if(!('mediaSession' in navigator))return;
     navigator.mediaSession.metadata=new MediaMetadata({title:name||'テンポプレーヤー'});
-    navigator.mediaSession.setActionHandler('play',function(){if(a.paused)toggle()});
+    navigator.mediaSession.setActionHandler('play',function(){
+      if(!loaded)return;
+      try{if(bt&&bOn)ensureAc()}catch(e){}
+      var p;try{p=a.play()}catch(e){say('再生を始められませんでした（'+(e&&e.name||'error')+'）');return}
+      if(p&&p.catch)p.catch(function(e){say('再生を始められませんでした（'+(e&&e.name||'error')+'）。画面の「再生」を押してください。')})
+    });
     navigator.mediaSession.setActionHandler('pause',function(){a.pause()});
     navigator.mediaSession.setActionHandler('seekbackward',function(){jump(-5)});
     navigator.mediaSession.setActionHandler('seekforward',function(){jump(5)});
@@ -174,6 +219,7 @@ function setupMedia(name){
 }
 function toggle(){
   if(!loaded)return;
+  if(bt&&bOn)ensureAc();
   if(a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){say('再生を始められませんでした。もう一度押してください。')})}
   else a.pause();
 }
@@ -201,20 +247,309 @@ $('bBtn').onclick=function(){
 $('cBtn').onclick=function(){A=B=null;loopOn=false;abShow()};
 
 $('file').addEventListener('change',function(e){loadFile(e.target.files&&e.target.files[0])});
+if($('file2'))$('file2').addEventListener('change',function(e){loadFile(e.target.files&&e.target.files[0])});
 playB.onclick=toggle;
 $('back').onclick=function(){jump(-5)};
 $('fwd').onclick=function(){jump(5)};
 seek.addEventListener('input',function(){dragging=true;if(loaded&&a.duration)$('cur').textContent=fmt(seek.value/1000*a.duration)});
 seek.addEventListener('change',function(){if(loaded&&a.duration)a.currentTime=seek.value/1000*a.duration;dragging=false});
 seek.addEventListener('pointerup',function(){dragging=false});
-$('rate').addEventListener('input',function(){setRate(+this.value)});
+$('rate').addEventListener('input',function(){setRate(rateFromPos(+this.value),true)});
 $('orig').addEventListener('input',function(){showBpm();setRate(rate)});
-Array.prototype.forEach.call(document.querySelectorAll('[data-d]'),function(b){b.onclick=function(){setRate(rate+(+b.dataset.d))}});
 Array.prototype.forEach.call(document.querySelectorAll('#presets button'),function(b){b.onclick=function(){setRate(+b.dataset.v)}});
 
-try{var s=JSON.parse(localStorage.getItem('tempo-player-v1')||'null');if(s){if(s.orig)$('orig').value=s.orig;if(s.rate)rate=clamp(+s.rate||100,50,150)}}catch(e){}
+try{var s=JSON.parse(localStorage.getItem('tempo-player-v1')||'null');if(s){if(s.orig)$('orig').value=s.orig;if(s.rate)rate=clamp(+s.rate||100,50,300)}}catch(e){}
 setRate(rate);
-window.__tp={a:a,get:function(){return{rate:rate,A:A,B:B,loopOn:loopOn}}};
+/*BEATJS*/
+/*PURE-START*/
+var FN=1024,HOP=512,WIN=new Float32Array(FN);
+for(var wi=0;wi<FN;wi++)WIN[wi]=0.5-0.5*Math.cos(2*Math.PI*wi/(FN-1));
+
+function fft(re,im){
+  var n=re.length,i,j,k,len,bit;
+  for(i=1,j=0;i<n;i++){
+    bit=n>>1;
+    for(;j&bit;bit>>=1)j^=bit;
+    j^=bit;
+    if(i<j){var t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}
+  }
+  for(len=2;len<=n;len<<=1){
+    var ang=-2*Math.PI/len,wr=Math.cos(ang),wim=Math.sin(ang),h=len>>1;
+    for(i=0;i<n;i+=len){
+      var cr=1,ci=0;
+      for(k=0;k<h;k++){
+        var a=i+k,b=a+h;
+        var vr=re[b]*cr-im[b]*ci,vi=re[b]*ci+im[b]*cr;
+        re[b]=re[a]-vr;im[b]=im[a]-vi;re[a]+=vr;im[a]+=vi;
+        var nr=cr*wr-ci*wim;ci=cr*wim+ci*wr;cr=nr;
+      }
+    }
+  }
+}
+
+/* 音の立ち上がりの強さ（スペクトルフラックス）を時間順に並べる */
+async function onsetEnv(x,sr,onProg){
+  var nF=Math.floor((x.length-FN)/HOP)+1;
+  if(nF<300)throw new Error('short');
+  var env=new Float32Array(nF),acc=new Float32Array(nF),prev=new Float32Array(FN/2),prevS=new Float32Array(FN/2),re=new Float32Array(FN),im=new Float32Array(FN);
+  var kmax=Math.min(FN/2-1,Math.floor(8000*FN/sr));
+  for(var f=0;f<nF;f++){
+    var o=f*HOP;
+    for(var i=0;i<FN;i++){re[i]=x[o+i]*WIN[i];im[i]=0}
+    fft(re,im);
+    var s=0,s2=0;
+    for(var k=1;k<=kmax;k++){
+      var mag=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
+      var lg=Math.log(1+10*mag),sq=Math.sqrt(mag);
+      var d=lg-prev[k];if(d>0)s+=d;prev[k]=lg;
+      var d2=sq-prevS[k];if(d2>0)s2+=d2;prevS[k]=sq;
+    }
+    env[f]=s;acc[f]=s2;
+    if(f%500===499){if(onProg)onProg(f/nF);await new Promise(function(r){setTimeout(r,0)})}
+  }
+  /* env: テンポ用（強弱をならした立ち上がり）、acc: 拍子用（強弱の差を残した立ち上がり） */
+  return {env:env,acc:acc};
+}
+
+/* 局所平均を引いて、突出した立ち上がりだけ残す */
+function detrend(env,hopS){
+  var N=env.length,w=Math.max(2,Math.round(0.4/hopS)),pre=new Float64Array(N+1),out=new Float32Array(N),i;
+  for(i=0;i<N;i++)pre[i+1]=pre[i]+env[i];
+  for(i=0;i<N;i++){
+    var a=Math.max(0,i-w),b=Math.min(N,i+w+1),m=(pre[b]-pre[a])/(b-a),v=env[i]-m;
+    out[i]=v>0?v:0;
+  }
+  return out;
+}
+
+/* 周期性（自己相関）が最も強いテンポを探す */
+function estimate(env,hopS){
+  var N=env.length;
+  function acf(L){
+    var Li=Math.floor(L),fr=L-Li,cnt=N-Li-1;
+    if(cnt<100)return 0;
+    var s=0;
+    for(var t=0;t<cnt;t++)s+=env[t]*(env[t+Li]*(1-fr)+env[t+Li+1]*fr);
+    return s/cnt;
+  }
+  var step=0.5,lo=45,hi=220,n=Math.floor((hi-lo)/step)+1,sc=new Float64Array(n),sum=0,bi=0;
+  for(var i=0;i<n;i++){
+    var b=lo+i*step,L=60/(b*hopS);
+    var prior=Math.exp(-0.5*Math.pow(Math.log(b/120)/Math.LN2/0.9,2));
+    sc[i]=(acf(L)+0.5*acf(2*L))*prior;
+    sum+=sc[i];
+    if(sc[i]>sc[bi])bi=i;
+  }
+  var y0=sc[Math.max(0,bi-1)],y1=sc[bi],y2=sc[Math.min(n-1,bi+1)],den=y0-2*y1+y2;
+  var off=den!==0?0.5*(y0-y2)/den:0;
+  if(!isFinite(off)||Math.abs(off)>1)off=0;
+  var best=lo+(bi+off)*step;
+  var alts=[];
+  if(best*2<=240)alts.push(best*2);
+  if(best/2>=40)alts.push(best/2);
+  return {bpm:best,strength:sc[bi]/(sum/n),alts:alts};
+}
+
+/* 推定したテンポの拍に沿って、各拍の強さを順に取り出す */
+function beatSeq(env,acc,bpm,hopS){
+  var N=env.length,P=60/(bpm*hopS),i,ph=0,bestS=-1;
+  var nb=Math.min(40,Math.floor((N-2)/P));
+  if(nb<8)return [];
+  for(var p=0;p<P;p+=0.5){
+    var s=0;
+    for(i=0;i<nb;i++){var c0=Math.round(p+i*P);s+=Math.max(env[c0-1]||0,env[c0]||0,env[c0+1]||0)}
+    if(s>bestS){bestS=s;ph=p}
+  }
+  var a=[],pos=ph,w=Math.max(1,Math.round(P*0.12));
+  while(pos<N-2){
+    var c=Math.round(pos),bi=c,bv=-1;
+    for(var j=c-w;j<=c+w;j++){if(j>=0&&j<N&&env[j]>bv){bv=env[j];bi=j}}
+    a.push((acc[bi-1]||0)+(acc[bi]||0)+(acc[bi+1]||0));
+    pos+=0.4*(bi-pos)+P;
+  }
+  return a;
+}
+
+/* 強い拍が何拍ごとに繰り返されるかで拍子を決める */
+function pickMeter(a){
+  var n=a.length,i;
+  if(n<40)return null;
+  var mu=0;for(i=0;i<n;i++)mu+=a[i];mu/=n;
+  var v=0;for(i=0;i<n;i++)v+=(a[i]-mu)*(a[i]-mu);
+  if(v<=0)return null;
+  function r(m){var s=0,c=0;for(var k=0;k+m<n;k++){s+=(a[k]-mu)*(a[k+m]-mu);c++}return c>0?(s/c)/(v/n):0}
+  var maxLag=Math.min(24,Math.floor(n/3)),R={},k;
+  for(k=2;k<=maxLag;k++)R[k]=r(k);
+  /* 2・3・4・6拍子それぞれについて、その周期と倍の周期の繰り返しの強さを平均する */
+  var cand=[2,3,4,6],bonus={2:0,3:0.04,4:0.06,6:0},raw={},sc={};
+  cand.forEach(function(m){
+    var s=0,c=0;
+    for(var j=1;j*m<=maxLag;j++){s+=R[j*m];c++}
+    raw[m]=c?s/c:-1;sc[m]=raw[m]+bonus[m];
+  });
+  var order=cand.slice().sort(function(x,y){return sc[y]-sc[x]});
+  return {beats:order[0],alts:[order[1],order[2]],best:raw[order[0]],margin:sc[order[0]]-sc[order[1]],R:R};
+}
+/*PURE-END*/
+
+/*BEAT-START*/
+/* 曲全体から拍の位置を拾う（動的計画法：テンポの揺れに付いていく） */
+var BEAT_BIAS=0,BEAT_LAM=250;
+function frameTime(f,sr){return (f*HOP+FN/2)/sr+BEAT_BIAS}
+function beatTrack(env,hopS,bpm){
+  var N=env.length,P=60/(bpm*hopS),i,mean=0;
+  for(i=0;i<N;i++)mean+=env[i];
+  mean/=N;if(!(mean>0)||N<P*8)return null;
+  var e=new Float32Array(N);for(i=0;i<N;i++)e[i]=env[i]/mean;
+  var lam=BEAT_LAM,C=new Float32Array(N),B=new Int32Array(N),lo=Math.max(1,Math.round(P*0.6)),hi=Math.max(lo+1,Math.round(P*1.6)),pen=new Float32Array(hi+1),d,t,j;
+  for(d=lo;d<=hi;d++){var lr=Math.log(d/P);pen[d]=lam*lr*lr}
+  for(t=0;t<N;t++){
+    var best=0,bj=-1;
+    for(d=lo;d<=hi;d++){j=t-d;if(j<0)break;var v=C[j]-pen[d];if(v>best){best=v;bj=j}}
+    C[t]=e[t]+best;B[t]=bj;
+  }
+  var bt0=Math.max(0,N-hi),end=bt0;
+  for(t=bt0;t<N;t++)if(C[t]>C[end])end=t;
+  var fr=[];t=end;
+  while(t>=0){fr.push(t);t=B[t]}
+  fr.reverse();
+  var out=[],sum=0;
+  for(i=0;i<fr.length;i++){
+    var f=fr[i],y0=env[f-1]||0,y1=env[f]||0,y2=env[f+1]||0,den=y0-2*y1+y2,off=den<0?0.5*(y0-y2)/den:0;
+    if(!isFinite(off)||Math.abs(off)>1)off=0;
+    out.push(f+off);sum+=e[f];
+  }
+  return {frames:out,conf:sum/out.length};
+}
+function phaseFor(s,M){
+  if(!M)return 0;
+  var sum=new Array(M),cnt=new Array(M),i;
+  for(i=0;i<M;i++){sum[i]=0;cnt[i]=0}
+  for(i=0;i<s.length;i++){sum[i%M]+=s[i];cnt[i%M]++}
+  var bi=0,bv=-1;
+  for(i=0;i<M;i++){var v=cnt[i]?sum[i]/cnt[i]:0;if(v>bv){bv=v;bi=i}}
+  return bi;
+}
+/*BEAT-END*/
+
+/* ===== 拍クリック ===== */
+function bSay(s){var e=$('bSt');if(e)e.textContent=s||''}
+function ensureAc(){
+  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume()}catch(e){}
+}
+function clickAt(t,accent){
+  var o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.value=accent?1600:1000;o.type='square';
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,0.35*bVol),t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.06);
+}
+function bSearch(arr,x){var lo=0,hi=arr.length;while(lo<hi){var m=(lo+hi)>>1;if(arr[m]>x)hi=m;else lo=m+1}return lo}
+function isDown(k){return bt&&bt.M>0&&((((k-bt.down0)%bt.M)+bt.M)%bt.M===0)}
+function reanchor(){anc.ok=false}
+function beatTick(){
+  if(!bt||!bOn||!ac||a.paused||!loaded)return;
+  var now=ac.currentTime,pos=a.currentTime,r=a.playbackRate||1;
+  if(!anc.ok||anc.r!==r){anc.n0=now;anc.p0=pos;anc.r=r;anc.ok=true;anc.last=pos;bi=bSearch(bt.t,pos+0.02)}
+  else{
+    var pred=anc.p0+anc.r*(now-anc.n0),err=pos-pred;
+    if(Math.abs(err)>0.25){anc.n0=now;anc.p0=pos;bi=bSearch(bt.t,pos+0.02)}
+    else if(pos!==anc.last){anc.p0+=0.1*err}
+    anc.last=pos;
+  }
+  var pn=anc.p0+anc.r*(now-anc.n0),off=bOffMs/1000,horizon=pn+(0.2+Math.max(0,-off))*r;
+  while(bi<bt.t.length&&bt.t[bi]<horizon){
+    var ct=anc.n0+(bt.t[bi]-anc.p0)/r+off;
+    if(ct>now-0.005)clickAt(Math.max(ct,now),isDown(bi));
+    bi++;
+  }
+}
+setInterval(beatTick,25);
+a.addEventListener('pause',reanchor);a.addEventListener('seeking',reanchor);a.addEventListener('playing',reanchor);
+
+function drawDots(){
+  var box=$('bDots'),M=bt?bt.M:0;
+  box.innerHTML='';
+  if(!M)return;
+  for(var i=0;i<M;i++){var d=document.createElement('div');d.className='bd'+(i===0?' first':'');box.appendChild(d)}
+  lastDot=-1;
+}
+function beatDraw(){
+  if(!bt||!bOn||!ac||a.paused||!anc.ok||!bt.M)return;
+  var pn=anc.p0+anc.r*(ac.currentTime-anc.n0)-bOffMs/1000*anc.r,k=bSearch(bt.t,pn)-1;
+  if(k<0||k===lastDot)return;lastDot=k;
+  var ds=$('bDots').children,i=((k-bt.down0)%bt.M+bt.M)%bt.M;
+  for(var j=0;j<ds.length;j++)ds[j].classList.remove('on');
+  if(ds[i])ds[i].classList.add('on');
+}
+
+function bSave(){try{localStorage.setItem(KEY_B,JSON.stringify({v:bVol,o:bOffMs}))}catch(e){}}
+(function(){
+  try{var o=JSON.parse(localStorage.getItem(KEY_B)||'null');if(o){if(typeof o.v==='number')bVol=Math.min(1,Math.max(0,o.v));if(typeof o.o==='number')bOffMs=Math.min(200,Math.max(-200,Math.round(o.o)))}}catch(e){}
+  $('bVol').value=Math.round(bVol*100);$('bOff').value=bOffMs;$('bOffTxt').textContent=bOffMs+' ミリ秒';
+})();
+
+function confLabel(c){return c>=15?'はっきり':c>=7?'ふつう':'あいまい'}
+function buildBeats(bpm){
+  var r=beatTrack(an.de,an.hopS,bpm);
+  if(!r||r.frames.length<8)throw new Error('few');
+  var times=new Float64Array(r.frames.length),s=[],i;
+  for(i=0;i<r.frames.length;i++){
+    var f=r.frames[i];times[i]=frameTime(f,an.sr);
+    var c=Math.round(f);s.push((an.acc[c-1]||0)+(an.acc[c]||0)+(an.acc[c+1]||0));
+  }
+  var mt=pickMeter(s),M=mt?mt.beats:4;
+  bt={t:times,s:s,bpm:bpm,conf:r.conf,M:M,down0:phaseFor(s,M),meterKnown:!!mt};
+  $('bM').value=String(M);
+  bInfoUpdate();drawDots();reanchor();
+  $('bPanel').hidden=false;
+}
+function bInfoUpdate(){
+  if(!bt)return;
+  $('bInfo').textContent='約'+Math.round(bt.bpm)+' BPM・拍'+bt.t.length+'個・拍の見つかりやすさ：'+confLabel(bt.conf);
+}
+async function decodeMono(buf){
+  var AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new AC(1,1,44100);
+  var ab=await new Promise(function(ok,ng){var p=c.decodeAudioData(buf,ok,ng);if(p&&p.then)p.then(ok,ng)});
+  var sr=ab.sampleRate,total=Math.min(ab.length,Math.floor(600*sr)),x=new Float32Array(total),nc=ab.numberOfChannels;
+  for(var ch=0;ch<nc;ch++){var d=ab.getChannelData(ch);for(var i=0;i<total;i++)x[i]+=d[i]/nc}
+  return {x:x,sr:sr,cut:ab.length>total};
+}
+async function runBeats(){
+  if(bBusy||!curFile)return;
+  bBusy=true;$('bGo').disabled=true;
+  try{
+    if(curFile.size>400*1024*1024)throw new Error('big');
+    bSay('読み込み中…');
+    var buf=await curFile.arrayBuffer();
+    bSay('音声を変換中…');
+    var m=await decodeMono(buf);buf=null;
+    var hopS=HOP/m.sr;
+    var oe=await onsetEnv(m.x,m.sr,function(p){bSay('拍を調べています… '+Math.round(p*100)+'%')});
+    m.x=null;
+    var de=detrend(oe.env,hopS),est=estimate(de,hopS);
+    an={de:de,acc:oe.acc,hopS:hopS,sr:m.sr,bpm:est.bpm,cut:m.cut};
+    bSay('拍をたどっています…');
+    await new Promise(function(r){setTimeout(r,0)});
+    buildBeats(est.bpm);
+    bSay(m.cut?'長い曲なので、はじめの10分を調べました。':'');
+  }catch(e){
+    var s=String(e&&e.message||e);
+    bSay(s==='big'?'ファイルが大きすぎます（400MBまで）。':s==='short'||s==='few'?'曲が短すぎて、拍を調べられませんでした。':'拍を調べられませんでした。音源の再生とテンポ変更は、そのまま使えます。');
+  }
+  bBusy=false;$('bGo').disabled=!curFile;
+}
+$('bGo').onclick=function(){ensureAc();runBeats()};
+$('bOn').onchange=function(){bOn=this.checked;reanchor()};
+$('bM').onchange=function(){if(!bt)return;bt.M=+this.value;bt.down0=phaseFor(bt.s,bt.M);drawDots();};
+$('bPrev').onclick=function(){if(bt&&bt.M){bt.down0=(bt.down0-1+bt.M)%bt.M;lastDot=-1}};
+$('bNext').onclick=function(){if(bt&&bt.M){bt.down0=(bt.down0+1)%bt.M;lastDot=-1}};
+$('bDbl').onclick=function(){if(an&&bt&&bt.bpm*2<=300){try{buildBeats(bt.bpm*2)}catch(e){bSay('これ以上は細かくできません。')}}};
+$('bHalf').onclick=function(){if(an&&bt&&bt.bpm/2>=30){try{buildBeats(bt.bpm/2)}catch(e){bSay('これ以上は粗くできません。')}}};
+$('bVol').oninput=function(){bVol=(+this.value)/100;bSave()};
+$('bOff').oninput=function(){bOffMs=+this.value;$('bOffTxt').textContent=bOffMs+' ミリ秒';bSave();reanchor()};
+function beatReset(f){bt=null;an=null;curFile=f;$('bPanel').hidden=true;$('bGo').disabled=!f;bSay(f?'「曲の拍を調べる」を押すと、曲の中の拍を探します（数秒〜数十秒かかります）。':'先に音楽ファイルを選んでください。');reanchor()}
+
+window.__tp={a:a,bt:function(){return bt},get:function(){return{rate:rate,A:A,B:B,loopOn:loopOn}}};
 })();
 </script>
 </body>
